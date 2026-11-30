@@ -1,0 +1,49 @@
+version: 1
+providers:
+  openai:
+    type: openai_compatible
+    endpoint: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+  llama_swap:
+    type: openai_compatible
+    endpoint: https://llama.gladden.dev/v1
+    api_key_env: LLAMA_SWAP_API_KEY
+    ocr_backend: llama_cpp
+    timeout_seconds: 600
+  systemone:
+    type: systemone_jev
+    endpoint: https://api.typesafe.ai/v1/systemone
+    api_key_env: JEV_API_KEY
+  llama_swap_decision:
+    type: systemone_jev
+    endpoint: https://llama.gladden.dev/v1/systemone
+    api_key_env: LLAMA_SWAP_API_KEY
+    timeout_seconds: 300
+
+tasks:
+  normalization:
+    provider: llama_swap
+    model: qwen3.5:9b
+  classification:
+    provider: llama_swap_decision
+    model: nimble
+  document_embedding:
+    provider: llama_swap
+    model: qwen3-embedding:4b
+    space_id: llama-swap-qwen3-embedding-4b-v1
+  query_embedding:
+    provider: llama_swap
+    model: qwen3-embedding:4b
+    space_id: llama-swap-qwen3-embedding-4b-v1
+  discovery_interpretation:
+    provider: openai
+    model: gpt-6-luna
+  discovery_decisions:
+    provider: systemone
+    model: jev-latest
+  ocr_correction:
+    provider: llama_swap
+    model: qwen3.5:9b
+  ocr_person_suggestions:
+    provider: llama_swap
+    model: qwen3.5:9b
