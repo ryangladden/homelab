@@ -142,6 +142,7 @@ services:
     restart: unless-stopped
     networks:
       - internal
+      - proxy
     labels:
       traefik.enable: true
       traefik.http.routers.archivelens.rule: Host(`${ARCHIVELENS_HOST}`)
