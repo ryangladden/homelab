@@ -101,12 +101,7 @@ services:
       S3_BUCKET: ${S3_BUCKET:-archivelens}
       APP_ORIGIN: ${APP_ORIGIN:?set APP_ORIGIN}
     volumes:
-      - type: bind
-        source: ${S3_CORS_POLICY_FILE:?set S3_CORS_POLICY_FILE}
-        target: /config/cors.xml
-        read_only: true
-        bind:
-          create_host_path: false
+      - ./config/cors.xml:/config/cors.xml:ro
     restart: "no"
 
   server:
