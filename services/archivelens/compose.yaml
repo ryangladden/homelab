@@ -25,6 +25,7 @@ x-ml-common: &ml-common
     start_period: 45s
   pids_limit: 1024
   networks:
+    internal:
     default:
       aliases: [ml]
   restart: unless-stopped
@@ -44,6 +45,8 @@ services:
       timeout: 5s
       retries: 20
     restart: unless-stopped
+    networks:
+      - internal
 
   # Opt-in, empty-database-only step. Never run against an existing database.
   migrate-fresh:
@@ -71,6 +74,8 @@ services:
       - ${MIGRATIONS_DIR:-/dev/null}:/migrations/up:ro
       - ${EXTENSIONS_SQL_FILE:-/dev/null}:/migrations/extensions.sql:ro
     restart: "no"
+    networks:
+      - internal
 
   valkey:
     image: valkey/valkey:9.1.2-alpine
@@ -83,6 +88,8 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+    networks:
+      - internal
 
   rustfs-init:
     image: rustfs/rc:v0.1.36
@@ -135,6 +142,12 @@ services:
       timeout: 5s
       retries: 15
     restart: unless-stopped
+    networks:
+      - internal
+    labels:
+      traefik.enable: true
+      traefik.http.routers.actual.rule: Host(`${ARCHIVELENS_HOST}`)
+    
 
   ml-cpu:
     <<: *ml-common
@@ -154,3 +167,8 @@ volumes:
   postgres-data:
   valkey-data:
   paddle-cache:
+  
+networks:
+  proxy:
+    external: true
+  internal:
