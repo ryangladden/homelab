@@ -133,7 +133,7 @@ services:
       DISCOVERY_QUERY_V1_ENABLED: "true"
       DISCOVERY_ASSISTED_CRITERIA_ALPHA_ENABLED: "true"
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:8080"
+      - 8091:8080"
     healthcheck:
       test: ["CMD", "/usr/local/bin/archivelens", "--healthcheck"]
       interval: 10s
@@ -144,7 +144,8 @@ services:
       - internal
     labels:
       traefik.enable: true
-      traefik.http.routers.actual.rule: Host(`${ARCHIVELENS_HOST}`)
+      traefik.http.routers.archivelens.rule: Host(`${ARCHIVELENS_HOST}`)
+      traefik.http.services.archivelens.loadbalancer.server.port: 8080
     
 
   ml-cpu:
