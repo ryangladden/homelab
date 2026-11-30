@@ -9,7 +9,7 @@ x-ml-common: &ml-common
     INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?set INTERNAL_SERVICE_TOKEN}
     WORKER_SERVICE_TOKEN: ${WORKER_SERVICE_TOKEN:?set WORKER_SERVICE_TOKEN}
     WORKER_MODEL_CONFIG_PATH: /etc/archivelens/model-providers.yaml
-    CLASSIFICATION_TAXONOMY_CONFIG_PATH: /etc/archivelens/classification-taxonomy.yaml
+    # CLASSIFICATION_TAXONOMY_CONFIG_PATH: /etc/archivelens/classification-taxonomy.yaml
     OCR_DEVICE: cpu
   volumes: &ml-volumes
     - paddle-cache:/var/lib/archivelens/paddle-cache
@@ -127,13 +127,6 @@ services:
       WORKER_URL: http://ml:8000
       DISCOVERY_QUERY_V1_ENABLED: "true"
       DISCOVERY_ASSISTED_CRITERIA_ALPHA_ENABLED: "true"
-    volumes:
-      - type: bind
-        source: ${CLASSIFICATION_TAXONOMY_FILE:?set CLASSIFICATION_TAXONOMY_FILE}
-        target: /etc/archivelens/classification-taxonomy.yaml
-        read_only: true
-        bind:
-          create_host_path: false
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
     healthcheck:
