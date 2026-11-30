@@ -16,7 +16,7 @@ COMPOSE_PROFILES=gpu
 
 # PostgreSQL
 POSTGRES_PASSWORD=[[ARCHIVELENS_POSTGRES_PASSWORD]]
-DATABASE_URL=postgres://archivelens:[[ARCHIVELENS_POSTGRES_PASSWORD_URLENCODED]]@postgres:5432/archivelens?sslmode=disable
+DATABASE_URL=postgres://archivelens:[[ARCHIVELENS_POSTGRES_PASSWORD]]@postgres:5432/archivelens?sslmode=disable
 
 # Internal Authentication
 INTERNAL_SERVICE_TOKEN=[[ARCHIVELENS_SERVICE_TOKEN]]
