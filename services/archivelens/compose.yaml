@@ -3,9 +3,7 @@ name: archivelens
 # Operator-provided .env and private files; this file contains no build context.
 # Start only one ML profile: --profile cpu OR --profile gpu.
 x-ml-common: &ml-common
-  env_file:
-    - path: ${WORKER_SECRETS_FILE:?set WORKER_SECRETS_FILE to a private env file}
-      required: true
+  env_file: .env
   environment: &ml-environment
     BACKEND_URL: http://server:8080
     INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?set INTERNAL_SERVICE_TOKEN}
@@ -15,18 +13,7 @@ x-ml-common: &ml-common
     OCR_DEVICE: cpu
   volumes: &ml-volumes
     - paddle-cache:/var/lib/archivelens/paddle-cache
-    - type: bind
-      source: ${MODEL_PROVIDER_CONFIG_FILE:?set MODEL_PROVIDER_CONFIG_FILE}
-      target: /etc/archivelens/model-providers.yaml
-      read_only: true
-      bind:
-        create_host_path: false
-    - type: bind
-      source: ${CLASSIFICATION_TAXONOMY_FILE:?set CLASSIFICATION_TAXONOMY_FILE}
-      target: /etc/archivelens/classification-taxonomy.yaml
-      read_only: true
-      bind:
-        create_host_path: false
+    - ./config/model-providers.yaml:/etc/archivelens/model-providers.yaml:ro
   depends_on:
     server:
       condition: service_healthy
@@ -143,7 +130,6 @@ services:
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?set INTERNAL_SERVICE_TOKEN}
       WORKER_SERVICE_TOKEN: ${WORKER_SERVICE_TOKEN:?set WORKER_SERVICE_TOKEN}
       WORKER_URL: http://ml:8000
-      CLASSIFICATION_TAXONOMY_CONFIG_PATH: /etc/archivelens/classification-taxonomy.yaml
       DISCOVERY_QUERY_V1_ENABLED: "true"
       DISCOVERY_ASSISTED_CRITERIA_ALPHA_ENABLED: "true"
     volumes:
