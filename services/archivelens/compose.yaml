@@ -75,7 +75,7 @@ services:
       OCR_DEVICE: gpu
     volumes:
       - paddle-cache:/var/lib/archivelens/paddle-cache
-      - "${MODEL_PROVIDER_CONFIG_FILE:?set MODEL_PROVIDER_CONFIG_FILE}:/etc/archivelens/model-providers.yaml:ro"
+      - ./config/model-providers.yaml:/etc/archivelens/model-providers.yaml:ro
     depends_on:
       server:
         condition: service_healthy
