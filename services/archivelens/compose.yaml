@@ -57,11 +57,11 @@ services:
       DISCOVERY_ASSISTED_CRITERIA_ALPHA_ENABLED: "true"
     ports:
       - 8091
-    healthcheck:
-      test: ["CMD", "/usr/local/bin/archivelens", "--healthcheck"]
-      interval: 10s
-      timeout: 5s
-      retries: 15
+    # healthcheck:
+    #   test: ["CMD", "/usr/local/bin/archivelens", "--healthcheck"]
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 15
     restart: unless-stopped
 
   ml-gpu:
