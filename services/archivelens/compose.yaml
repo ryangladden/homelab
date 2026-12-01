@@ -17,6 +17,8 @@ services:
       timeout: 5s
       retries: 20
     restart: unless-stopped
+    networks:
+      - internal
 
   valkey:
     image: valkey/valkey:9.1.2-alpine
@@ -29,6 +31,8 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+    networks:
+      - internal
 
   server:
     image: git.gladden.dev/ryan.gladden/archivelens-server:0.0.7
@@ -55,6 +59,13 @@ services:
       WORKER_URL: http://ml:8000
       DISCOVERY_QUERY_V1_ENABLED: "true"
       DISCOVERY_ASSISTED_CRITERIA_ALPHA_ENABLED: "true"
+    networks:
+      - proxy
+      - internal
+    labels:
+      traefik.enable: true
+      traefik.http.routers.archivelens.rule: Host(`${ARCHIVELENS_HOST}`)
+      traefik.http.services.archivelens.loadbalancer.server.port: 8080
     ports:
       - 8091:8080
     healthcheck:
@@ -88,6 +99,7 @@ services:
     pids_limit: 1024
     gpus: all
     networks:
+      internal:
       default:
         aliases: [ml]
     restart: unless-stopped
@@ -96,3 +108,8 @@ volumes:
   postgres-data:
   valkey-data:
   paddle-cache:
+
+networks:
+  proxy:
+    external: true
+  internal:
