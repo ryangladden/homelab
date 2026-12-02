@@ -1,0 +1,7 @@
+name: local/workplace-whitelist
+description: "Whitelist workplace ASN organizations"
+
+whitelist:
+  reason: "Trusted workplace public IPs"
+  expression:
+    - "evt.Enriched.ASNOrg in ['LDSCHURCH', 'LDSCHURCH1']"
