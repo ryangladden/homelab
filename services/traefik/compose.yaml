@@ -53,6 +53,7 @@ services:
       - proxy
     volumes:
       - ./config/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./config/crowdsec/work.yaml:/etc/crowdsec/parsers/s02-enrich/work.yaml:ro
       - /opt/state/traefik/log:/var/log/traefik:ro
       - /opt/state/crowdsec/data:/var/lib/crowdsec/data/
       - /opt/state/crowdsec/config:/etc/crowdsec/
