@@ -35,7 +35,7 @@ services:
       - internal
 
   server:
-    image: git.gladden.dev/ryan.gladden/archivelens-server:0.0.7
+    image: git.gladden.dev/ryan.gladden/archivelens-server:0.0.8
     depends_on:
       postgres:
         condition: service_healthy
@@ -76,7 +76,7 @@ services:
     restart: unless-stopped
 
   ml-gpu:
-    image: git.gladden.dev/ryan.gladden/archivelens-ml:0.0.7-gpu
+    image: git.gladden.dev/ryan.gladden/archivelens-ml:0.0.8-gpu
     env_file: .env
     environment:
       BACKEND_URL: http://server:8080
