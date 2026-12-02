@@ -100,6 +100,7 @@ services:
     gpus: all
     networks:
       internal:
+        aliases: [ml]
       default:
         aliases: [ml]
     restart: unless-stopped
