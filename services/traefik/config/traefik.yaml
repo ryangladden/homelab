@@ -45,7 +45,7 @@ certificatesResolvers:
   le-dns:
     acme:
       storage: /letsencrypt/acme-dns.json
-      keyType: EC256
+      keyType: EC384
       dnsChallenge:
         provider: cloudflare
         resolvers:
