@@ -210,7 +210,7 @@ services:
       # Proton P2P / port forwarding
       - SERVER_COUNTRIES=United States
       #- PORT_FORWARD_ONLY=on
-      - VPN_PORT_FORWARDING=on
+      #- VPN_PORT_FORWARDING=on
 
       - TZ=Etc/UTC
 
