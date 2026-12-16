@@ -4,8 +4,8 @@ set -euo pipefail
 psql -v ON_ERROR_STOP=1 \
     --username "$POSTGRES_USER" \
     --dbname postgres \
-    -v litellm_password="$LITELLM_DB_PASSWORD" \
-    -v openwebui_password="$OPENWEBUI_DB_PASSWORD" <<'SQL'
+    -v litellm_password="$LITELLM_POSTGRES_PASSWORD" \
+    -v openwebui_password="$OPENWEBUI_POSTGRES_PASSWORD" <<'SQL'
 
 CREATE ROLE litellm
     WITH LOGIN PASSWORD :'litellm_password';
