@@ -28,6 +28,7 @@ services:
       LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
       DATABASE_URL: postgresql://litellm:${LITELLM_POSTGRES_PASSWORD}@postgres:5432/litellm
       STORE_MODEL_IN_DB: "True"
+      SEARXNG_API_BASE: ${SEARXNG_API_BASE}
     volumes:
       - ./litellm/config.yaml:/app/config.yaml:ro
     depends_on:
