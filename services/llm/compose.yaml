@@ -4,6 +4,8 @@ services:
     image: ghcr.io/mostlygeek/llama-swap:unified-cuda
     container_name: llama-swap
     restart: unless-stopped
+    ports:
+      - 11434:8080
     networks:
       - internal
     volumes:
