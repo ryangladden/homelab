@@ -17,9 +17,28 @@ services:
     restart: unless-stopped
     networks:
       - proxy
+      - internal
     labels:
       traefik.enable: true
       traefik.http.routers.actual.rule: Host(`${ACTUAL_HOST}`)
+
+  actual-mcp-server:
+      container_name: actual-mcp-server-backend
+      networks:
+        - internal
+      ports:
+        - 3600:3600
+      # extra_hosts:
+    #     - host.docker.internal:host-gateway
+      environment:
+        ACTUAL_SERVER_URL: http://actual:5006
+        ACTUAL 
+      volumes:
+        - /opt/state/actual/mcp-data/:/app/data
+        - /opt/state/actual/mcp-logs/:/app/logs
+      image: ghcr.io/agigante80/actual-mcp-server:latest
+
 networks:
   proxy:
     external: true
+  internal:
