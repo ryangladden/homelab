@@ -12,4 +12,9 @@ linked_repo = "homelab"
 run_directory = "services/actual"
 environment = """
 ACTUAL_HOST=budget.[[HOST_DOMAIN]]
+ACTUAL_SERVER_URL=http://actual:5006
+ACTUAL_PASSWORD=[[ACTUAL_PASSWORD]]
+ACTUAL_BUDGET_SYNC_ID=f30e3fb3-8ee5-4ef3-a622-f0507f458d29
+MCP_SSE_AUTHORIZATION=[[ACTUAL_MCP_TOKEN]]
+ACTUAL_ALLOWED_LOGIN_METHODS=password,openid
 """
