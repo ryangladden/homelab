@@ -30,11 +30,8 @@ services:
         - 3600:3600
       # extra_hosts:
     #     - host.docker.internal:host-gateway
-      environment:
-        ACTUAL_SERVER_URL: http://actual:5006
-        AUTH_PROVIDER: oidc
-        AUTH_BUDGET_ACL_SOURCE: actual
-        AUTH_BUDGET_DISCOVERY: "true"
+      env_file:
+        - .env
       volumes:
         - /opt/state/actual/mcp-data/:/app/data
         - /opt/state/actual/mcp-logs/:/app/logs
