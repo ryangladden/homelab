@@ -4,70 +4,26 @@ services:
     image: ghcr.io/mostlygeek/llama-swap:unified-cuda
     container_name: llama-swap
     restart: unless-stopped
-    ports:
-      - 11434:8080
     networks:
-      - internal
-      - proxy
+      - internal 
+    # ports:
+    #   - "11434:8080"
     volumes:
       - /opt/state/llama.cpp/config.yaml:/etc/llama-swap/config/config.yaml:ro
       - /opt/state/llama.cpp/models:/models
+      - /home/ryangladden/llama.cpp:/llama-git
     gpus: all
     env_file: .env
     security_opt:
       - no-new-privileges:true
 
-  litellm:
-    container_name: litellm
-    image: ghcr.io/berriai/litellm:main-stable
-    restart: unless-stopped
-    command:
-      - --config
-      - /app/config.yaml
-      - --port
-      - "4000"
-    environment:
-      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
-      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
-      DATABASE_URL: postgresql://litellm:${LITELLM_POSTGRES_PASSWORD}@postgres:5432/litellm
-      STORE_MODEL_IN_DB: "True"
-      SEARXNG_API_BASE: ${SEARXNG_API_BASE}
-    volumes:
-      - ./litellm/config.yaml:/app/config.yaml:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
-      llama-swap:
-        condition: service_started
-    networks:
-      - proxy
-      - internal
-      - database
-    labels:
-      traefik.enable: true
-      traefik.docker.network: proxy
-      traefik.http.routers.litellm.rule: Host(`${LITELLM_HOST}`)
-      traefik.http.services.litellm.loadbalancer.server.port: 4000
-
   openwebui:
     container_name: open-webui
-    image: ghcr.io/open-webui/open-webui:slim
+    image: ghcr.io/open-webui/open-webui:cuda
     restart: unless-stopped
-    env_file: .env
-    environment:
-      ENABLE_OLLAMA_API: "false"
-      OPENAI_API_BASE_URL: http://litellm:4000/v1
-      OPENAI_API_KEY: ${LITELLM_WEBUI_KEY}
-      DATABASE_URL: postgresql://openwebui:${OPENWEBUI_POSTGRES_PASSWORD}@postgres:5432/openwebui
-      VECTOR_DB: pgvector
-      PGVECTOR_DB_URL: postgresql://openwebui:${OPENWEBUI_POSTGRES_PASSWORD}@postgres:5432/openwebui
-      PGVECTOR_CREATE_EXTENSION: "false"
-      PGVECTOR_INITIALIZE_MAX_VECTOR_LENGTH: "2560"
-      PGVECTOR_USE_HALFVEC: "true"
-      RAG_EMBEDDING_ENGINE: openai
-      RAG_EMBEDDING_MODEL: qwen3-embedding:4b-cpu
-      RAG_OPENAI_API_BASE_URL: http://litellm:4000/v1
-      RAG_OPENAI_API_KEY: ${LITELLM_WEBUI_KEY}
+    gpus: all
+    env_file:
+      - .env
     volumes:
       - /opt/data/llm/open-webui:/app/backend/data
     labels:
@@ -76,30 +32,46 @@ services:
       traefik.http.services.ai.loadbalancer.server.port: 8080
     networks:
       - proxy
-      - database
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    container_name: litellm
+    restart: unless-stopped
+    networks:
       - internal
+      - proxy
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    env_file:
+      - .env
+    command:
+      - "--config"
+      - "/app/config.yaml"
+      - "--port"
+      - "4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    labels:
+      traefik.enable: true
+      traefik.http.routers.ai.rule: Host(`${LLM_HOST}`)
+      traefik.http.services.ai.loadbalancer.server.port: 4000
 
   postgres:
-    container_name: llm-postgres
-    image: pgvector/pgvector:pg17
+    image: postgres:16-alpine
+    container_name: litellm-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_DB: litellm
+      POSTGRES_USER: litellm
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: postgres
-      LITELLM_POSTGRES_PASSWORD: ${LITELLM_POSTGRES_PASSWORD}
-      OPENWEBUI_POSTGRES_PASSWORD: ${OPENWEBUI_POSTGRES_PASSWORD}
     volumes:
-      - /opt/data/llm/postgres:/var/lib/postgresql/data
-      - ./postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
-    networks:
-      - database
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres -h 127.0.0.1"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 30s
+      retries: 5
       
   searxng:
     container_name: searxng
@@ -134,6 +106,3 @@ networks:
     external: true
   internal:
     internal: true
-  database:
-    internal: true
-  
