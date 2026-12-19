@@ -40,7 +40,7 @@ ping: true
 accessLog:
   filePath: /var/log/traefik/access.log
   format: json
-  maxSize: 100
+  maxAge:: 7
 
 certificatesResolvers:
   le-dns:
