@@ -4,10 +4,10 @@ services:
     image: ghcr.io/mostlygeek/llama-swap:unified-cuda
     container_name: llama-swap
     restart: unless-stopped
+    ports:
+      - 11434:8080
     networks:
-      - internal 
-    # ports:
-    #   - "11434:8080"
+      - internal
     volumes:
       - /opt/state/llama.cpp/config.yaml:/etc/llama-swap/config/config.yaml:ro
       - /opt/state/llama.cpp/models:/models
@@ -17,13 +17,57 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  litellm:
+    container_name: litellm
+    image: ghcr.io/berriai/litellm:main-stable
+    restart: unless-stopped
+    command:
+      - --config
+      - /app/config.yaml
+      - --port
+      - "4000"
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
+      DATABASE_URL: postgresql://litellm:${LITELLM_POSTGRES_PASSWORD}@postgres:5432/litellm
+      STORE_MODEL_IN_DB: "True"
+      SEARXNG_API_BASE: ${SEARXNG_API_BASE}
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      llama-swap:
+        condition: service_started
+    networks:
+      - proxy
+      - internal
+      - database
+    labels:
+      traefik.enable: true
+      traefik.docker.network: proxy
+      traefik.http.routers.litellm.rule: Host(`${LITELLM_HOST}`)
+      traefik.http.services.litellm.loadbalancer.server.port: 4000
+
   openwebui:
     container_name: open-webui
-    image: ghcr.io/open-webui/open-webui:cuda
+    image: ghcr.io/open-webui/open-webui:slim
     restart: unless-stopped
-    gpus: all
-    env_file:
-      - .env
+    env_file: .env
+    environment:
+      ENABLE_OLLAMA_API: "false"
+      OPENAI_API_BASE_URL: http://litellm:4000/v1
+      OPENAI_API_KEY: ${LITELLM_WEBUI_KEY}
+      DATABASE_URL: postgresql://openwebui:${OPENWEBUI_POSTGRES_PASSWORD}@postgres:5432/openwebui
+      VECTOR_DB: pgvector
+      PGVECTOR_DB_URL: postgresql://openwebui:${OPENWEBUI_POSTGRES_PASSWORD}@postgres:5432/openwebui
+      PGVECTOR_CREATE_EXTENSION: "false"
+      PGVECTOR_INITIALIZE_MAX_VECTOR_LENGTH: "2560"
+      PGVECTOR_USE_HALFVEC: "true"
+      RAG_EMBEDDING_ENGINE: openai
+      RAG_EMBEDDING_MODEL: qwen3-embedding:4b-cpu
+      RAG_OPENAI_API_BASE_URL: http://litellm:4000/v1
+      RAG_OPENAI_API_KEY: ${LITELLM_WEBUI_KEY}
     volumes:
       - /opt/data/llm/open-webui:/app/backend/data
     labels:
@@ -32,47 +76,31 @@ services:
       traefik.http.services.ai.loadbalancer.server.port: 8080
     networks:
       - proxy
-
-  litellm:
-    image: ghcr.io/berriai/litellm:main-stable
-    container_name: litellm
-    restart: unless-stopped
-    networks:
+      - database
       - internal
-      - proxy
-    volumes:
-      - ./config.yaml:/app/config.yaml:ro
-    env_file:
-      - .env
-    command:
-      - "--config"
-      - "/app/config.yaml"
-      - "--port"
-      - "4000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-    labels:
-      traefik.enable: true
-      traefik.http.routers.ai.rule: Host(`${LLM_HOST}`)
-      traefik.http.services.ai.loadbalancer.server.port: 4000
 
   postgres:
-    image: postgres:16-alpine
-    container_name: litellm-db
+    container_name: llm-postgres
+    image: pgvector/pgvector:pg17
     restart: unless-stopped
     environment:
-      POSTGRES_DB: litellm
-      POSTGRES_USER: litellm
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      LITELLM_POSTGRES_PASSWORD: ${LITELLM_POSTGRES_PASSWORD}
+      OPENWEBUI_POSTGRES_PASSWORD: ${OPENWEBUI_POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - /opt/data/llm/postgres:/var/lib/postgresql/data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    networks:
+      - database
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres -h 127.0.0.1"]
+      interval: 5s
       timeout: 5s
-      retries: 5
-      
+      retries: 10
+      start_period: 30s
+
   searxng:
     container_name: searxng
     image: docker.io/searxng/searxng:latest
@@ -90,7 +118,7 @@ services:
       traefik.http.routers.searxng.entrypoints: websecure
       traefik.http.routers.searxng.tls: true
       traefik.http.routers.searxng.middlewares: tinyauth@file
-      
+
   valkey:
     container_name: searxng-valkey
     image: docker.io/valkey/valkey:9-alpine
@@ -100,9 +128,11 @@ services:
       - /opt/state/searxng/valkey:/data/
     networks:
       - internal
-      
+
 networks:
   proxy:
     external: true
   internal:
+    internal: true
+  database:
     internal: true
