@@ -8,6 +8,7 @@ services:
       - 0.0.0.0:11434:8080
     networks:
       - internal
+      - proxy
     volumes:
       - /opt/state/llama.cpp/config.yaml:/etc/llama-swap/config/config.yaml:ro
       - /opt/state/llama.cpp/models:/models
