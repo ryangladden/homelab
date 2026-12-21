@@ -43,6 +43,7 @@ macros:
   strata-server: >
     rustingstrata serve --addr 127.0.0.1:${PORT}
     --gpu --backend cuda --parallel 1 --no-webui
+    --allowed-hosts llama-swap,localhost,127.0.0.1
 
   strata-qwen4: >
     --model /models/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf
