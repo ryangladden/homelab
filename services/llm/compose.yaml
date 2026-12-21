@@ -33,6 +33,8 @@ services:
       DATABASE_URL: postgresql://litellm:${LITELLM_POSTGRES_PASSWORD}@postgres:5432/litellm
       STORE_MODEL_IN_DB: "True"
       SEARXNG_API_BASE: ${SEARXNG_API_BASE}
+      LLAMA_SWAP_API_KEY: ${LLAMA_SWAP_API_KEY}
+      LLAMA_SWAP_API_BASE: http://llama-swap:8080/v1
     volumes:
       - ./litellm/config.yaml:/app/config.yaml:ro
     depends_on:
