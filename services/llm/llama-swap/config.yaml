@@ -40,6 +40,27 @@ macros:
   embedding-4b: "--model /models/Qwen3-Embedding-4B-Q8_0.gguf"
   embedding-06b: "--model /models/Qwen3-Embedding-0.6B-Q8_0.gguf"
 
+  strata-server: >
+    rustingstrata serve --addr 127.0.0.1:${PORT}
+    --gpu --backend cuda --parallel 1 --no-webui
+
+  strata-qwen4: >
+    --model /models/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf
+    --threads 9 --chunk 4096 --short 129
+    --mtp 2 --arena --cache-ram 8192
+    --preserve-thinking true
+    --prompt-cache /cache/rustingstrata/
+
+  strata-thinking: >
+    --think true --thinking-budget 0
+    --temp 1.0 --top-p 0.95 --top-k 20
+    --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
+
+  strata-instruct: >
+    --think false
+    --temp 0.7 --top-p 0.80 --top-k 20
+    --min-p 0.0 --presence-penalty 1.5 --repeat-penalty 1.0
+
 # One GPU model at a time. CPU retrieval can coexist with GPU inference.
 routing:
   router:
@@ -69,6 +90,12 @@ routing:
             - "qwen4-128k-f16-instruct"
             - "qwen4-256k-thinking"
             - "qwen4-256k-instruct"
+            - "strata-qwen4-128k-thinking"
+            - "strata-qwen4-128k-instruct"
+            - "strata-qwen4-32k-thinking"
+            - "strata-qwen4-32k-instruct"
+            - "strata-qwen4-32k-f16-thinking"
+            - "strata-qwen4-32k-f16-instruct"
             - "nemochonk-128k"
             - "nemochonk-128k-reasoning"
             - "nemochonk-128k-f16"
@@ -216,6 +243,68 @@ models:
       ${kv-q8} ${instruct}
       --ctx-size 262144 --moe-cache-mib 0
     checkEndpoint: /health
+
+    # ─── Qwen4 / RustingStrata ──────────────────────────
+
+  "strata-qwen4-128k-thinking":
+    name: "Qwen4 128K Thinking (Strata)"
+    aliases: ["strata-qwen4", "strata-qwen4-thinking"]
+    ttl: 1800
+    cmd: >
+      ${strata-server} ${strata-qwen4} ${strata-thinking}
+      --ctx 131072 --kv q8
+      --alias strata-qwen4
+    checkEndpoint: /v1/models
+
+  "strata-qwen4-128k-instruct":
+    name: "Qwen4 128K Instruct (Strata)"
+    aliases: ["strata-qwen4-instruct"]
+    ttl: 1800
+    cmd: >
+      ${strata-server} ${strata-qwen4} ${strata-instruct}
+      --ctx 131072 --kv q8
+      --alias strata-qwen4-instruct
+    checkEndpoint: /v1/models
+
+  "strata-qwen4-32k-thinking":
+    name: "Qwen4 32K Fast Thinking (Strata)"
+    aliases: ["strata-qwen4-fast"]
+    ttl: 1800
+    cmd: >
+      ${strata-server} ${strata-qwen4} ${strata-thinking}
+      --ctx 32768 --kv q8
+      --alias strata-qwen4-fast
+    checkEndpoint: /v1/models
+
+  "strata-qwen4-32k-instruct":
+    name: "Qwen4 32K Fast Instruct (Strata)"
+    aliases: ["strata-qwen4-fast-instruct"]
+    ttl: 1800
+    cmd: >
+      ${strata-server} ${strata-qwen4} ${strata-instruct}
+      --ctx 32768 --kv q8
+      --alias strata-qwen4-fast-instruct
+    checkEndpoint: /v1/models
+
+  "strata-qwen4-32k-f16-thinking":
+    name: "Qwen4 32K F16 Thinking (Strata)"
+    aliases: ["strata-qwen4-fast-quality"]
+    ttl: 1800
+    cmd: >
+      ${strata-server} ${strata-qwen4} ${strata-thinking}
+      --ctx 32768 --kv f16
+      --alias strata-qwen4-fast-quality
+    checkEndpoint: /v1/models
+
+  "strata-qwen4-32k-f16-instruct":
+    name: "Qwen4 32K F16 Instruct (Strata)"
+    aliases: ["strata-qwen4-fast-quality-instruct"]
+    ttl: 1800
+    cmd: >
+      ${strata-server} ${strata-qwen4} ${strata-instruct}
+      --ctx 32768 --kv f16
+      --alias strata-qwen4-fast-quality-instruct
+    checkEndpoint: /v1/models
 
   # --- NemoChonk ---
 
