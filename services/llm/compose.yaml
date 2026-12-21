@@ -4,6 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    pull_policy: build
     image: local/llama-swap:unified-cuda-strata
     container_name: llama-swap
     restart: unless-stopped
