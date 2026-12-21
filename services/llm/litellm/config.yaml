@@ -48,6 +48,41 @@ model_list:
       <<: *llama_swap
       model: openai/qwen4-long-instruct
 
+  # ─── Qwen4 / RustingStrata ──────────────────────────
+
+  # 128K — Default Q8
+  - model_name: strata-qwen4
+    litellm_params:
+      <<: *llama_swap
+      model: openai/strata-qwen4
+
+  - model_name: strata-qwen4-instruct
+    litellm_params:
+      <<: *llama_swap
+      model: openai/strata-qwen4-instruct
+
+  # 32K — Fast Q8
+  - model_name: strata-qwen4-fast
+    litellm_params:
+      <<: *llama_swap
+      model: openai/strata-qwen4-fast
+
+  - model_name: strata-qwen4-fast-instruct
+    litellm_params:
+      <<: *llama_swap
+      model: openai/strata-qwen4-fast-instruct
+
+  # 32K — Fast F16
+  - model_name: strata-qwen4-fast-quality
+    litellm_params:
+      <<: *llama_swap
+      model: openai/strata-qwen4-fast-quality
+
+  - model_name: strata-qwen4-fast-quality-instruct
+    litellm_params:
+      <<: *llama_swap
+      model: openai/strata-qwen4-fast-quality-instruct
+
   # ─── NemoChonk ──────────────────────────────────────
 
   # 128K — Default
