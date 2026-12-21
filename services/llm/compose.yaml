@@ -19,10 +19,14 @@ services:
       - /home/ryangladden/llama.cpp:/llama-git
       - /opt/state/rustingstrata/cache:/cache/rustingstrata
       - /opt/state/rustingstrata/runtime:/cache/rustingstrata-runtime
+      - /opt/state/rustingstrata/runtime:/cache/rustingstrata-runtime
+      - /opt/state/rustingstrata/cuda:/cache/cuda
     gpus: all
     env_file: .env
     environment:
       XDG_CACHE_HOME: /cache/rustingstrata-runtime
+      CUDA_CACHE_PATH: /cache/cuda
+      CUDA_CACHE_MAXSIZE: "1073741824"
     security_opt:
       - no-new-privileges:true
 
