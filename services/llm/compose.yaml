@@ -14,7 +14,7 @@ services:
       - internal
       - proxy
     volumes:
-      - /opt/state/llama.cpp/config.yaml:/etc/llama-swap/config/config.yaml:ro
+      - ./llama-swap/config.yaml:/etc/llama-swap/config/config.yaml:ro
       - /opt/state/llama.cpp/models:/models
       - /home/ryangladden/llama.cpp:/llama-git
       - /opt/state/rustingstrata/cache:/cache/rustingstrata
