@@ -82,8 +82,6 @@ routing:
             - "nimble:9b"
             - "qwen3.5-32k-thinking"
             - "qwen3.5-32k-instruct"
-            - "qwen-32k-thinking"
-            - "qwen-32k-instruct"
             - "qwen4-128k-thinking"
             - "qwen4-128k-instruct"
             - "qwen4-128k-f16-thinking"
