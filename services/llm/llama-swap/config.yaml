@@ -1,0 +1,334 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/refs/heads/main/config-schema.json
+
+apiKeys:
+  - "${env.LLAMA_SWAP_API_KEY}"
+
+healthCheckTimeout: 300
+globalTTL: 300
+
+# Shared command fragments
+macros:
+  server: >
+    llama-server --host 127.0.0.1 --port ${PORT}
+  gpu: >
+    --n-gpu-layers all --flash-attn on --parallel 1
+  cpu: >
+    --n-gpu-layers 0 --device none --threads 8 --threads-batch 8
+  kv-q8: "--cache-type-k q8_0 --cache-type-v q8_0"
+  kv-f16: "--cache-type-k f16 --cache-type-v f16"
+  moe: >
+    --cpu-moe --fit off --batch-size 2048 --cache-prompt
+    --cache-ram 0 --spec-type none --jinja
+  qwen4: >
+    --model /models/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf
+    --threads 4 --threads-batch 6 --ubatch-size 2048
+  thinking: >
+    --reasoning on --reasoning-budget -1 --temp 1.0 --top-p 0.95
+    --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0
+  instruct: >
+    --reasoning off --temp 0.7 --top-p 0.80 --top-k 20
+    --min-p 0.0 --presence-penalty 1.5 --repeat-penalty 1.0
+  nemochonk: >
+    --model /models/NemoChonk-Nano-95B/UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf
+    --threads 10 --threads-batch 6 --load-mode dio
+    --temp 1.0 --top-p 1.0 --min-p 0.005 --top-k 0
+    --presence-penalty 0.0 --repeat-penalty 1.0
+  embedding: >
+    --embedding --pooling last --ctx-size 8192
+  embedding-4b: "--model /models/Qwen3-Embedding-4B-Q8_0.gguf"
+  embedding-06b: "--model /models/Qwen3-Embedding-0.6B-Q8_0.gguf"
+
+# One GPU model at a time. CPU retrieval can coexist with GPU inference.
+routing:
+  router:
+    use: group
+    settings:
+      groups:
+        cpu-retrieval:
+          persistent: true
+          swap: false
+          exclusive: false
+          members:
+            - "qwen3-embedding:4b-cpu"
+            - "qwen3-embedding:0.6b-cpu"
+            - "qwen3-reranker-0.6b"
+        gpu-models:
+          swap: true
+          exclusive: false
+          members:
+            - "nimble:9b"
+            - "qwen3.5-32k-thinking"
+            - "qwen3.5-32k-instruct"
+            - "qwen-32k-thinking"
+            - "qwen-32k-instruct"
+            - "qwen4-128k-thinking"
+            - "qwen4-128k-instruct"
+            - "qwen4-128k-f16-thinking"
+            - "qwen4-128k-f16-instruct"
+            - "qwen4-256k-thinking"
+            - "qwen4-256k-instruct"
+            - "nemochonk-128k"
+            - "nemochonk-128k-reasoning"
+            - "nemochonk-128k-f16"
+            - "nemochonk-32k-fast"
+            - "nemochonk-256k"
+            - "qwen3-embedding:4b-gpu"
+            - "qwen3-embedding:0.6b-gpu"
+            - "whisper"
+            - "paddleocr-vl:1.6"
+
+models:
+  # --- Lightweight language models ---
+
+  "nimble:9b":
+    name: "Bespoke Nimble 9B v3"
+    aliases: ["nimble", "nimble-32k"]
+    cmd: >
+      ${server} ${gpu} ${kv-q8}
+      --model /models/Bespoke-Nimble-9B-v3-Q4_K_M.gguf
+      --ctx-size 32768
+      --batch-size 512
+      --ubatch-size 256
+    checkEndpoint: /health
+
+  "qwen3.5-32k-thinking":
+    name: "Qwen3.5 9B Thinking"
+    aliases: ["qwen3.5", "qwen3.5:9b", "qwen3.5-thinking"]
+    cmd: >
+      ${server} ${gpu} ${kv-q8}
+      --model /models/Qwen3.5-9B-Q4_K_M.gguf
+      --ctx-size 32768
+      --batch-size 512
+      --ubatch-size 256
+      --reasoning on
+      --reasoning-budget -1
+      --temp 1.0
+      --top-p 0.95
+      --top-k 20
+      --min-p 0.0
+      --presence-penalty 1.5
+      --repeat-penalty 1.0
+      --jinja
+    checkEndpoint: /health
+
+  "qwen3.5-32k-instruct":
+    name: "Qwen3.5 9B Instruct"
+    aliases: ["qwen3.5-instruct"]
+    cmd: >
+      ${server} ${gpu} ${kv-q8}
+      --model /models/Qwen3.5-9B-Q4_K_M.gguf
+      --ctx-size 32768
+      --batch-size 512
+      --ubatch-size 256
+      --reasoning off
+      --temp 0.7
+      --top-p 0.80
+      --top-k 20
+      --min-p 0.0
+      --presence-penalty 1.5
+      --repeat-penalty 1.0
+      --jinja
+    checkEndpoint: /health
+
+  # --- Qwen4 (Q6 weights) ---
+
+  "qwen4-32k-thinking":
+    name: "Qwen4 32K Fast Thinking"
+    aliases: ["qwen4-fast", "qwen4-fast-thinking"]
+    ttl: 1800
+    cmd: >
+      ${server} ${gpu} ${moe} ${qwen4}
+      ${kv-q8} ${thinking}
+      --ctx-size 32768
+      --moe-cache-mib 3072
+      --moe-cache-cpu-share 0.95
+    checkEndpoint: /health
+
+  "qwen4-32k-instruct":
+    name: "Qwen4 32K Fast Instruct"
+    aliases: ["qwen4-fast-instruct"]
+    ttl: 1800
+    cmd: >
+      ${server} ${gpu} ${moe} ${qwen4}
+      ${kv-q8} ${instruct}
+      --ctx-size 32768
+      --moe-cache-mib 3072
+      --moe-cache-cpu-share 0.95
+    checkEndpoint: /health
+
+  "qwen4-128k-thinking":
+    name: "Qwen4 128K Thinking"
+    aliases: ["qwen4-thinking", "qwen4-35b-a3b-thinking", "qwen4", "qwen4-35b-a3b"]
+    ttl: 1800
+    cmd: >
+      ${server} ${gpu} ${moe} ${qwen4}
+      ${kv-q8} ${thinking}
+      --ctx-size 131072 --moe-cache-mib 2048
+      --moe-cache-cpu-share 0.95
+    checkEndpoint: /health
+
+  "qwen4-128k-instruct":
+    name: "Qwen4 128K Instruct"
+    aliases: ["qwen4-instruct", "qwen4-35b-a3b-instruct"]
+    cmd: >
+      ${server} ${gpu} ${moe} ${qwen4}
+      ${kv-q8} ${instruct}
+      --ctx-size 131072 --moe-cache-mib 2048
+      --moe-cache-cpu-share 0.95
+    checkEndpoint: /health
+
+  "qwen4-128k-f16-thinking":
+    name: "Qwen4 128K F16 Thinking"
+    aliases: ["qwen4-f16-thinking", "qwen4-f16"]
+    ttl: 1800
+    cmd: >
+      ${server} ${gpu} ${moe} ${qwen4}
+      ${kv-f16} ${thinking}
+      --ctx-size 131072 --moe-cache-mib 0
+    checkEndpoint: /health
+
+  "qwen4-128k-f16-instruct":
+    name: "Qwen4 128K F16 Instruct"
+    aliases: ["qwen4-f16-instruct"]
+    cmd: >
+      ${server} ${gpu} ${moe} ${qwen4}
+      ${kv-f16} ${instruct}
+      --ctx-size 131072 --moe-cache-mib 0
+    checkEndpoint: /health
+
+  "qwen4-256k-thinking":
+    name: "Qwen4 256K Thinking"
+    aliases: ["qwen4-long-thinking", "qwen4-long"]
+    ttl: 1800
+    cmd: >
+      ${server} ${gpu} ${moe} ${qwen4}
+      ${kv-q8} ${thinking}
+      --ctx-size 262144 --moe-cache-mib 0
+    checkEndpoint: /health
+
+  "qwen4-256k-instruct":
+    name: "Qwen4 256K Instruct"
+    aliases: ["qwen4-long-instruct"]
+    cmd: >
+      ${server} ${gpu} ${moe} ${qwen4}
+      ${kv-q8} ${instruct}
+      --ctx-size 262144 --moe-cache-mib 0
+    checkEndpoint: /health
+
+  # --- NemoChonk ---
+
+  # Default; tight VRAM budget.
+  "nemochonk-128k":
+    name: "NemoChonk 128K"
+    aliases: ["nemochonk", "nemochonk-balanced", "nemochonk-document"]
+    cmd: >
+      ${server} ${gpu} ${moe} ${nemochonk}
+      ${kv-q8} --ctx-size 131072 --ubatch-size 2048
+      --moe-cache-mib 0
+    checkEndpoint: /health
+
+  # Experimental expert cache.
+  "nemochonk-128k-reasoning":
+    name: "NemoChonk 128K Reasoning"
+    aliases: ["nemochonk-reasoning"]
+    cmd: >
+      ${server} ${gpu} ${moe} ${nemochonk}
+      ${kv-q8} --ctx-size 131072 --ubatch-size 1024
+      --moe-cache-mib 512
+      --moe-cache-cpu-share 0.95
+    checkEndpoint: /health
+
+  "nemochonk-128k-f16":
+    name: "NemoChonk 128K F16"
+    aliases: ["nemochonk-f16", "nemochonk-quality"]
+    cmd: >
+      ${server} ${gpu} ${moe} ${nemochonk}
+      ${kv-f16} --ctx-size 131072 --ubatch-size 1024
+      --moe-cache-mib 0
+    checkEndpoint: /health
+
+  "nemochonk-32k-fast":
+    name: "NemoChonk 32K Fast"
+    aliases: ["nemochonk-fast", "nemochonk-32k", "NemoChonk-Nano-95B-A7B"]
+    cmd: >
+      ${server} ${gpu} ${moe} ${nemochonk}
+      ${kv-f16} --ctx-size 32768 --ubatch-size 2048
+      --moe-cache-mib 0
+    checkEndpoint: /health
+
+  # Experimental context allocation.
+  "nemochonk-256k":
+    name: "NemoChonk 256K"
+    aliases: ["nemochonk-long", "NemoChonk-Nano-95B-A7B-long-context"]
+    cmd: >
+      ${server} ${gpu} ${moe} ${nemochonk}
+      ${kv-q8} --ctx-size 262144 --ubatch-size 512
+      --moe-cache-mib 0
+    checkEndpoint: /health
+
+  # --- Retrieval: CPU defaults, optional GPU variants ---
+
+  "qwen3-embedding:4b-cpu":
+    name: "Qwen3 Embedding 4B (CPU)"
+    aliases: ["qwen3-embedding-4b-cpu", "qwen3-embedding:4b", "qwen3-embedding-4b", "qwen3-embedding", "qwen3-embedding-cpu"]
+    ttl: 0
+    cmd: >
+      ${server} ${embedding} ${embedding-4b} ${cpu}
+      --batch-size 512 --ubatch-size 256 --parallel 2
+    checkEndpoint: /health
+
+  "qwen3-embedding:4b-gpu":
+    name: "Qwen3 Embedding 4B (GPU)"
+    aliases: ["qwen3-embedding-4b-gpu", "qwen3-embedding-gpu"]
+    cmd: >
+      ${server} ${embedding} ${embedding-4b} ${gpu}
+    checkEndpoint: /health
+
+  "qwen3-embedding:0.6b-cpu":
+    name: "Qwen3 Embedding 0.6B (CPU)"
+    aliases: ["qwen3-embedding-0.6b-cpu", "qwen3-embedding:0.6b", "qwen3-embedding-0.6b", "qwen3-embedding-6b"]
+    cmd: >
+      ${server} ${embedding} ${embedding-06b} ${cpu}
+      --batch-size 512 --ubatch-size 256 --parallel 2
+    checkEndpoint: /health
+
+  "qwen3-embedding:0.6b-gpu":
+    name: "Qwen3 Embedding 0.6B (GPU)"
+    aliases: ["qwen3-embedding-0.6b-gpu"]
+    cmd: >
+      ${server} ${embedding} ${embedding-06b} ${gpu}
+    checkEndpoint: /health
+
+  "qwen3-reranker-0.6b":
+    name: "Qwen3 Reranker 0.6B"
+    cmd: >
+      ${server} ${cpu}
+      --model /models/Qwen3-Reranker-0.6B-Q8_0.gguf
+      --reranking --pooling rank --ctx-size 8192 --parallel 1
+    checkEndpoint: /health
+
+  # --- Specialist models ---
+
+  "whisper":
+    name: "Whisper Large V3 Turbo"
+    capabilities:
+      in: [audio]
+      out: [text]
+    cmd: >
+      whisper-server --host 127.0.0.1 --port ${PORT}
+      --model /models/ggml-large-v3-turbo.bin
+      --inference-path /v1/audio/transcriptions
+    checkEndpoint: /
+
+  "paddleocr-vl:1.6":
+    name: "PaddleOCR-VL 1.6"
+    aliases: ["paddleocr-vl"]
+    capabilities:
+      in: [text, image]
+      out: [text]
+    cmd: >
+      ${server}
+      --model /models/PaddleOCR-VL-1.6/PaddleOCR-VL-1.6-GGUF.gguf
+      --mmproj /models/PaddleOCR-VL-1.6/PaddleOCR-VL-1.6-GGUF-mmproj.gguf
+      --ctx-size 8192 --n-gpu-layers 99 --temp 0
+    checkEndpoint: /health
