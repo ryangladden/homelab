@@ -1,5 +1,161 @@
 
-model_list: []
+model_list:
+  # ─── Qwen4 ──────────────────────────────────────────
+
+  # 128K — Default
+  - model_name: qwen4
+    litellm_params:
+      <<: &llama_swap
+        api_base: os.environ/LLAMA_SWAP_API_BASE
+        api_key: os.environ/LLAMA_SWAP_API_KEY
+      model: openai/qwen4
+
+  - model_name: qwen4-instruct
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen4-instruct
+
+  # 32K — Fast
+  - model_name: qwen4-fast
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen4-fast
+
+  - model_name: qwen4-fast-instruct
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen4-fast-instruct
+
+  # 128K — Full KV precision
+  - model_name: qwen4-f16
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen4-f16
+
+  - model_name: qwen4-f16-instruct
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen4-f16-instruct
+
+  # 256K — Extended context
+  - model_name: qwen4-long
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen4-long
+
+  - model_name: qwen4-long-instruct
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen4-long-instruct
+
+  # ─── NemoChonk ──────────────────────────────────────
+
+  # 128K — Default
+  - model_name: nemochonk
+    litellm_params:
+      <<: *llama_swap
+      model: openai/nemochonk
+
+  # 128K — Experimental expert cache
+  - model_name: nemochonk-reasoning
+    litellm_params:
+      <<: *llama_swap
+      model: openai/nemochonk-reasoning
+
+  # 128K — Full KV precision
+  - model_name: nemochonk-quality
+    litellm_params:
+      <<: *llama_swap
+      model: openai/nemochonk-quality
+
+  # 32K — Fast
+  - model_name: nemochonk-fast
+    litellm_params:
+      <<: *llama_swap
+      model: openai/nemochonk-fast
+
+  # 256K — Extended context
+  - model_name: nemochonk-long
+    litellm_params:
+      <<: *llama_swap
+      model: openai/nemochonk-long
+
+  # ─── Lightweight language models ────────────────────
+
+  - model_name: qwen3.5
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen3.5
+
+  - model_name: qwen3.5-instruct
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen3.5-instruct
+
+  # ─── Decision models ────────────────────────────────
+
+  - model_name: nimble
+    litellm_params:
+      <<: *llama_swap
+      model: openai/nimble
+
+  # ─── Embedding models ───────────────────────────────
+
+  # 4B — CPU (default)
+  - model_name: qwen3-embedding
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen3-embedding
+    model_info:
+      mode: embedding
+
+  # 4B — GPU
+  - model_name: qwen3-embedding-gpu
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen3-embedding-gpu
+    model_info:
+      mode: embedding
+
+  # 0.6B — CPU
+  - model_name: qwen3-embedding:0.6b
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen3-embedding:0.6b
+    model_info:
+      mode: embedding
+
+  # 0.6B — GPU
+  - model_name: qwen3-embedding:0.6b-gpu
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen3-embedding:0.6b-gpu
+    model_info:
+      mode: embedding
+
+  # ─── Specialist models ──────────────────────────────
+
+  - model_name: qwen3-reranker-0.6b
+    litellm_params:
+      <<: *llama_swap
+      model: openai/qwen3-reranker-0.6b
+    model_info:
+      mode: rerank
+
+  - model_name: whisper
+    litellm_params:
+      <<: *llama_swap
+      model: openai/whisper
+    model_info:
+      mode: audio_transcription
+
+  - model_name: paddleocr-vl
+    litellm_params:
+      <<: *llama_swap
+      model: openai/paddleocr-vl
+    model_info:
+      mode: chat
+      supports_vision: true
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
