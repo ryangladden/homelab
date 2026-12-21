@@ -1,7 +1,10 @@
 services:
 
   llama-swap:
-    image: ghcr.io/mostlygeek/llama-swap:unified-cuda
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: local/llama-swap:unified-cuda-strata
     container_name: llama-swap
     restart: unless-stopped
     ports:
@@ -13,8 +16,12 @@ services:
       - /opt/state/llama.cpp/config.yaml:/etc/llama-swap/config/config.yaml:ro
       - /opt/state/llama.cpp/models:/models
       - /home/ryangladden/llama.cpp:/llama-git
+      - /opt/state/rustingstrata/cache:/cache/rustingstrata
+      - /opt/state/rustingstrata/runtime:/cache/rustingstrata-runtime
     gpus: all
     env_file: .env
+    environment:
+      XDG_CACHE_HOME: /cache/rustingstrata-runtime
     security_opt:
       - no-new-privileges:true
 
