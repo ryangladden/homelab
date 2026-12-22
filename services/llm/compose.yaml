@@ -19,8 +19,10 @@ services:
       - /home/ryangladden/llama.cpp:/llama-git
       - /opt/state/rustingstrata/cache:/cache/rustingstrata
       - /opt/state/rustingstrata/runtime:/cache/rustingstrata-runtime
-      - /opt/state/rustingstrata/runtime:/cache/rustingstrata-runtime
       - /opt/state/rustingstrata/cuda:/cache/cuda
+      - /opt/state/strata/components:/root/.local/share/strata/components
+      - /opt/state/strata/config:/root/.config/strata
+      - /opt/state/strata/state:/root/.local/state/strata
     gpus: all
     env_file: .env
     environment:
