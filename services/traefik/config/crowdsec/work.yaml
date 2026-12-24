@@ -4,4 +4,4 @@ description: "Whitelist workplace ASN organizations"
 whitelist:
   reason: "Trusted workplace public IPs"
   expression:
-    - "evt.Enriched.ASNOrg in ['LDSCHURCH', 'LDSCHURCH1']"
+    - "evt.Enriched.ASNOrg in ['LDSCHURCH', 'LDSCHURCH1', 'T-Mobile USA, Inc.', 'Charter Communications LLC']"
