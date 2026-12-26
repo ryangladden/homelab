@@ -29,6 +29,7 @@ services:
       XDG_CACHE_HOME: /cache/rustingstrata-runtime
       CUDA_CACHE_PATH: /cache/cuda
       CUDA_CACHE_MAXSIZE: "1073741824"
+      STRATA_ALLOWED_HOSTS: "llama-swap"
     security_opt:
       - no-new-privileges:true
 
