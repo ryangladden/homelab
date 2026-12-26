@@ -4,6 +4,9 @@ apiKeys:
 healthCheckTimeout: 900
 globalTTL: 0
 
+logLevel: debug
+logToStdout: both
+
 macros:
   server: >
     llama-server --host 127.0.0.1 --port ${PORT}
