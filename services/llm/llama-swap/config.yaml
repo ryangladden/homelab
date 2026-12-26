@@ -72,7 +72,7 @@ models:
     cmd: >
       strata serve --profile /root/.config/strata/ultra-128k.json
       --host 127.0.0.1 --port ${PORT} --parallel 1
-      --offline --shutdown-timeout 30
+      --shutdown-timeout 30
     checkEndpoint: /health
 
   # Implementation workers
