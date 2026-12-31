@@ -4,12 +4,12 @@ services:
     container_name: mailserver
     hostname: ${MAIL_HOST}
     env_file: .env
-    # ports:
-    #   - 25:25 # SMTP  (explicit TLS => STARTTLS, Authentication is DISABLED => use port 465/587 instead)
-    #   - 143:143 # IMAP4 (explicit TLS => STARTTLS)
+    ports:
+      - 25:25 # SMTP  (explicit TLS => STARTTLS, Authentication is DISABLED => use port 465/587 instead)
+      - 143:143 # IMAP4 (explicit TLS => STARTTLS)
     #   - 465:465 # ESMTP (implicit TLS)
     #   - 587:587 # ESMTP (explicit TLS => STARTTLS)
-    #   - 993:993 # IMAP4 (implicit TLS)
+      - 993:993 # IMAP4 (implicit TLS)
     volumes:
       - /opt/data/mail/data/:/var/mail/
       - /opt/data/mail/state/:/var/mail-state/
@@ -35,27 +35,6 @@ services:
       - traefik.enable=true
       - traefik.http.routers.mail-admin.rule=Host(`${MAIL_UI_HOST}`)
       - traefik.http.routers.mail-admin.middlewares=tinyauth@file
-      
-  autodiscover:
-    image: monogramm/autodiscover-email-settings:latest
-    container_name: autodiscover
-    environment:
-      - COMPANY_NAME=Homelab
-      - SUPPORT_URL=https://${AUTODISCOVER_HOST}
-      - DOMAIN=${MAIL_HOST}
-      - IMAP_HOST=${MAIL_HOST}
-      - IMAP_PORT=993
-      - IMAP_SOCKET=SSL
-      - SMTP_HOST=${MAIL_HOST}
-      - SMTP_PORT=465
-      - SMTP_SOCKET=SSL  
-    networks:
-      - proxy
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.autoconfig.rule=Host(`${AUTODISCOVER_HOST}`) ||
-        Host(`${AUTOCONFIG_HOST}`)
-      - traefik.http.services.autoconfig.loadbalancer.server.port=8000
       
 networks:
   proxy:
